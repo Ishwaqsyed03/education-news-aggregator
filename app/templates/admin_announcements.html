@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Announcements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-shield-lock text-warning"></i> Admin Panel
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/announcements"><i class="bi bi-megaphone"></i> View Public</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin/announcements"><i class="bi bi-gear"></i> Manage</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item"><span class="nav-link text-warning"><i class="bi bi-person-badge"></i> {{ user }} (Admin)</span></li>
+                    <li class="nav-item"><a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Create Announcement Form -->
+            <div class="col-lg-5">
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Post New Announcement</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if not tesseract_available %}
+                        <div class="alert alert-warning small">
+                            <i class="bi bi-exclamation-triangle"></i> <strong>Tesseract not installed!</strong>
+                            OCR text extraction may not work.
+                            <a href="https://github.com/UB-Mannheim/tesseract/wiki" target="_blank">Install Tesseract</a>
+                        </div>
+                        {% endif %}
+
+                        {% if success %}
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <i class="bi bi-check-circle"></i> {{ success }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endif %}
+
+                        {% if error %}
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <i class="bi bi-exclamation-circle"></i> {{ error }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" action="/admin/announcements/create" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Announcement Title</label>
+                                <input type="text" class="form-control" id="title" name="title" 
+                                       placeholder="e.g., Exam Schedule 2026" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="banner" class="form-label">Banner Image</label>
+                                <input type="file" class="form-control" id="banner" name="banner" 
+                                       accept=".png,.jpg,.jpeg,.bmp,.tiff" required>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i> Upload announcement banner. 
+                                    Text will be automatically extracted using OCR.
+                                </div>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    <i class="bi bi-megaphone"></i> Post Announcement
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-3 shadow-sm">
+                    <div class="card-body">
+                        <h6><i class="bi bi-lightbulb text-warning"></i> How it works</h6>
+                        <ol class="small mb-0">
+                            <li>Upload a banner image with announcement text</li>
+                            <li>OCR automatically extracts text from image</li>
+                            <li>Students see both banner & extracted summary</li>
+                            <li>Click "View Full Details" for complete text</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Existing Announcements -->
+            <div class="col-lg-7">
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-list-ul"></i> All Announcements</h5>
+                        <span class="badge bg-light text-dark">{{ announcements|length }} Total</span>
+                    </div>
+                    <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                        {% if announcements %}
+                        {% for item in announcements %}
+                        <div class="card mb-3 {% if not item[6] %}border-danger{% endif %}">
+                            <div class="row g-0">
+                                <div class="col-4">
+                                    <img src="{{ item[2] }}" class="img-fluid rounded-start h-100" 
+                                         style="object-fit: cover; max-height: 120px;" alt="Banner">
+                                </div>
+                                <div class="col-8">
+                                    <div class="card-body py-2">
+                                        <h6 class="card-title mb-1">
+                                            {{ item[1] }}
+                                            {% if not item[6] %}
+                                            <span class="badge bg-danger">Deleted</span>
+                                            {% endif %}
+                                        </h6>
+                                        <p class="card-text small text-muted mb-1">
+                                            {{ item[4][:80] }}...
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">{{ item[7][:10] if item[7] else '' }}</small>
+                                            <div>
+                                                <a href="/announcements/{{ item[0] }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                {% if item[6] %}
+                                                <form method="POST" action="/admin/announcements/delete/{{ item[0] }}" 
+                                                      class="d-inline" onsubmit="return confirm('Delete this announcement?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <p class="text-muted mt-2">No announcements yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

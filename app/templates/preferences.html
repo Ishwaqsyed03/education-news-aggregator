@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preferences - Educational News Aggregator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-book"></i> EduNews Aggregator
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-link text-light"><i class="bi bi-person-circle"></i> {{ user }}</span>
+                <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h4><i class="bi bi-gear"></i> News Preferences</h4>
+                    </div>
+                    <div class="card-body">
+                        {% if message %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> Preferences saved successfully!
+                        </div>
+                        {% endif %}
+
+                        <p class="text-muted mb-4">
+                            Select your preferred news categories. News on your homepage will be filtered based on these preferences.
+                        </p>
+
+                        <form method="POST" action="/preferences">
+                            <div class="row">
+                                {% for category in categories %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-check form-check-lg">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="categories" value="{{ category }}" 
+                                               id="cat_{{ category }}"
+                                               {% if category in current_preferences %}checked{% endif %}>
+                                        <label class="form-check-label" for="cat_{{ category }}">
+                                            <span class="badge bg-{{ 'primary' if category == 'Exams' else 'success' if category == 'Scholarships' else 'info' if category == 'Results' else 'warning' if category == 'Jobs' else 'secondary' if category == 'Admissions' else 'dark' }} fs-6">
+                                                {{ category }}
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <hr>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="/" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back to Home
+                                </a>
+                                <button type="submit" class="btn btn-info text-white">
+                                    <i class="bi bi-check-lg"></i> Save Preferences
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-4 shadow-sm">
+                    <div class="card-body">
+                        <h5><i class="bi bi-info-circle"></i> How it works</h5>
+                        <ul class="mb-0">
+                            <li>Select categories you're interested in</li>
+                            <li>Your homepage will show news from selected categories only</li>
+                            <li>If no categories are selected, all news will be shown</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

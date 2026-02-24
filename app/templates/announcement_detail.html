@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ announcement[1] }} - College Announcements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-book"></i> EduNews Aggregator
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/announcements"><i class="bi bi-megaphone"></i> Announcements</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/ocr"><i class="bi bi-image"></i> OCR</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/speech"><i class="bi bi-mic"></i> Speech</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user %}
+                    <li class="nav-item"><span class="nav-link text-light"><i class="bi bi-person-circle"></i> {{ user }}</span></li>
+                    <li class="nav-item"><a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Back Button -->
+        <a href="/announcements" class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i> Back to Announcements
+        </a>
+
+        <div class="row">
+            <!-- Banner Image Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-image"></i> Announcement Banner</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <img src="{{ announcement[2] }}" class="img-fluid w-100" alt="Announcement Banner"
+                             style="cursor: pointer;" onclick="window.open('{{ announcement[2] }}', '_blank')">
+                    </div>
+                    <div class="card-footer text-muted small">
+                        <i class="bi bi-zoom-in"></i> Click image to view full size
+                    </div>
+                </div>
+            </div>
+
+            <!-- Extracted Text Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-text"></i> Announcement Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="text-danger mb-3">
+                            <i class="bi bi-pin-angle-fill"></i> {{ announcement[1] }}
+                        </h4>
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-secondary">
+                                <i class="bi bi-calendar"></i> Posted: {{ announcement[7][:10] if announcement[7] else 'N/A' }}
+                            </span>
+                            <span class="badge bg-info">
+                                <i class="bi bi-person"></i> By: {{ announcement[8] or 'Admin' }}
+                            </span>
+                        </div>
+
+                        <hr>
+
+                        <h6 class="text-primary"><i class="bi bi-text-paragraph"></i> Structured Summary:</h6>
+                        <div class="summary-container bg-white border rounded p-3" style="max-height: 400px; overflow-y: auto;">
+                            <pre class="summary-text mb-0" style="white-space: pre-wrap; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 0.95rem; line-height: 1.6; color: #333;">{{ announcement[4] or 'No summary available' }}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Extracted Text (Collapsible) -->
+        <div class="card shadow mt-3">
+            <div class="card-header bg-secondary text-white" data-bs-toggle="collapse" data-bs-target="#rawTextSection" style="cursor: pointer;">
+                <h5 class="mb-0">
+                    <i class="bi bi-card-text"></i> Raw Extracted Text 
+                    <small class="ms-2">(Click to expand)</small>
+                    <i class="bi bi-chevron-down float-end"></i>
+                </h5>
+            </div>
+            <div id="rawTextSection" class="collapse">
+                <div class="card-body">
+                    <div class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto;">
+                        <pre style="white-space: pre-wrap; font-family: monospace; font-size: 0.85rem;">{{ announcement[3] or 'No text could be extracted from the image.' }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2026 Educational News Aggregator | Built with FastAPI & Bootstrap</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
